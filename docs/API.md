@@ -13,7 +13,7 @@ A request body needs a `Content-Length` of at most 4 MiB (since 0.3.2): larger b
 
 | Method | Path | Who | Purpose |
 | --- | --- | --- | --- |
-| GET | `/health` | anyone | Process is up; `{"ok":true,"service":"enigmacast-sync","version":"0.3.2"}` |
+| GET | `/health` | anyone | Process is up; `{"ok":true,"service":"enigmacast-sync","version":"0.3.4","memory":{"availableBytes":…,"totalBytes":…}}`. `memory` since 0.3.4, left out when `/proc/meminfo` cannot be read |
 | GET | `/version` | anyone | `{"service","version","api","paging"}`. Servers before 0.3.1 return 404 here and no `version` in `/health` |
 | GET | `/server` | anyone | Version marker and whether an admin exists |
 | POST | `/pair` | pairing code | Pairs a device with a code (Companion); every paired device is `admin` |

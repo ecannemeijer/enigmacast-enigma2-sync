@@ -60,7 +60,43 @@ def init_server(db) -> dict:
 
 
 def health() -> dict:
-    return {"ok": True, "service": "enigmacast-sync", "version": SERVER_VERSION}
+    answer = {"ok": True, "service": "enigmacast-sync", "version": SERVER_VERSION}
+    memory = receiver_memory()
+    if memory is not None:
+        answer["memory"] = memory
+    return answer
+
+
+MEMINFO = Path("/proc/meminfo")
+
+
+def parse_meminfo(text: str) -> dict | None:
+    """`/proc/meminfo` -> {"availableBytes", "totalBytes"}. MemAvailable, else MemFree (old kernels)."""
+    values = {}
+    for line in text.splitlines():
+        name, _, rest = line.partition(":")
+        parts = rest.split()
+        if not parts:
+            continue
+        try:
+            amount = int(parts[0])
+        except ValueError:
+            continue
+        unit = parts[1].lower() if len(parts) > 1 else ""
+        values[name.strip()] = amount * 1024 if unit == "kb" else amount
+    total = values.get("MemTotal")
+    available = values.get("MemAvailable", values.get("MemFree"))
+    if not total or available is None or total <= 0 or available < 0:
+        return None
+    return {"availableBytes": min(available, total), "totalBytes": total}
+
+
+def receiver_memory(source: Path | None = None) -> dict | None:
+    """Free and total memory of the receiver for the app's settings; None where it cannot be read."""
+    try:
+        return parse_meminfo((source or MEMINFO).read_text(encoding="ascii", errors="replace"))
+    except OSError:
+        return None
 
 
 def version_info() -> dict:

@@ -1,5 +1,9 @@
 ﻿# Changelog
 
+## 0.3.4
+
+- `GET /api/v1/health` also answers `"memory": {"availableBytes", "totalBytes"}`, read from `/proc/meminfo` (`MemAvailable`, or `MemFree` on old kernels). The EnigmaCast app shows it in Settings › Sync server as the free memory of the receiver. Left out where `/proc/meminfo` cannot be read; the other fields are unchanged.
+
 ## 0.3.3
 
 - No single owner any more: every paired TV (and every device paired with a code) gets the `admin` role and may list and revoke devices, issue pairing codes, read `/status` and make or restore backups. A revoked device still gets `403`. A TV that joins again is upgraded to `admin`, so a reinstalled TV no longer loses management.
